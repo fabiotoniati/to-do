@@ -1,0 +1,742 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Springfield Tasks — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'simpsons-yellow': '#FFD90F',
+        'springfield-sky': '#70C5E8',
+        'springfield-navy': '#263B67',
+        'pure-white': '#FFFFFF',
+        'light-gray': '#F4F5F7',
+        'highlight-red': '#E84B3C',
+        'completed-green': '#68B984',
+        'primary': '#263B67',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EDF0FF',
+        'on-primary-container': '#001944',
+        'secondary': '#FFD90F',
+        'on-secondary': '#221B00',
+        'secondary-container': '#FFF0C0',
+        'on-secondary-container': '#3A3000',
+        'tertiary': '#70C5E8',
+        'on-tertiary': '#001F29',
+        'tertiary-container': '#DFF4FF',
+        'on-tertiary-container': '#003545',
+        'surface': '#F4F5F7',
+        'on-surface': '#191C1E',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F1F3',
+        'surface-container': '#E1E2E4',
+        'on-surface-variant': '#444749',
+        'outline': '#757779',
+        'outline-variant': '#E1E2EC',
+        'error': '#B5261D',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690002',
+        'success': '#136C3F',
+        'on-success': '#FFFFFF',
+        'success-container': '#C2FFD2',
+        'on-success-container': '#00391D',
+        'warning': '#8C7600',
+        'on-warning': '#070707',
+        'warning-container': '#FFF0C0',
+        'on-warning-container': '#3A3000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Capriola"', 'sans-serif'],
+        'body': ['"Capriola"', 'sans-serif'],
+        'label': ['"Capriola"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'mono-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&amp;family=Capriola&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    dialog::backdrop {
+      background-color: rgba(38, 59, 103, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- SIDEBAR FIXA -->
+    <aside class="w-64 shrink-0 bg-primary text-on-primary min-h-[1024px] flex flex-col justify-between p-gutter-lg border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Logo + Ilustração Temática -->
+        <div class="flex items-center gap-3 pb-gutter-md border-b border-on-primary/15">
+          <div class="w-11 h-11 rounded-md bg-secondary flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdlyQ9BoFID-j4cMNPSw1EjTyfCpMoD9gXBwm4s8q48qDCHqE5Ic6Z6SukX9hf-Yld1xKbhVBmAfLH0Xy8OTwmL94M0qe4NFqIi1GustzP0ZkcAFX7jU6LGo5quMSJRAmKftGliWG1qXHIMKorL_XBfaqZR2AOVr5cJxn107LLm19NGzyZIyu8a0NOt-7voOKkXx3HEp9lN5G8t4A5dPmumK7rQl3HeSThxII63cv79BATHA" alt="Rosquinha de Springfield" class="w-9 h-9 rounded-full object-cover">
+          </div>
+          <div class="min-w-0">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary block leading-none">Springfield Tasks</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-tertiary block mt-1">Produtividade Setor 7G</span>
+          </div>
+        </div>
+
+        <!-- Pequena ilustração temática de Springfield -->
+        <div class="rounded-lg overflow-hidden border border-on-primary/15 bg-tertiary-container">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDd1aKHxptnhwW4H4fklxNcZ_0VTqnK_Y6YRHqNp3vPgPhDYEkoXF5_2b9c8PBwPL8bbkLmTQAWZP73derfWloXbm2tEXHUI44BH0pagMpRT0_T9iTv9-dBmFMaOH9n03g_5o6Sw0rORTY0sIJaXGW-FFqBdNbgD0uwEnryA-99ieqVNFLoKW8Yy7R-G-LCloqTR7k04K9dDBvTj-rqF64S9D3rDlFItYinPmP7wJzp6jtDIhNh-JRIq5M2Dw" alt="Panorama de Springfield" class="w-full h-24 object-cover">
+          <div class="px-3 py-2 bg-primary-container text-on-primary-container flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Springfield • Dia ensolarado</span>
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">wb_sunny</span>
+          </div>
+        </div>
+
+        <!-- Navegação Principal -->
+        <nav aria-label="Menu principal" class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md bg-secondary text-on-secondary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#minhas-tarefas" onclick="setNavFilter(&#39;todas&#39;, this)" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-on-primary/85 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Minhas tarefas</span>
+          </a>
+          <a href="#hoje" onclick="setNavFilter(&#39;hoje&#39;, this)" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-on-primary/85 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">today</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Hoje</span>
+          </a>
+          <a href="#proximos-dias" onclick="setNavFilter(&#39;proximos&#39;, this)" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-on-primary/85 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">date_range</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Próximos dias</span>
+          </a>
+          <a href="#importantes" onclick="setNavFilter(&#39;importantes&#39;, this)" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-on-primary/85 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">star</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Tarefas importantes</span>
+          </a>
+          <a href="#concluidas" onclick="setNavFilter(&#39;concluidas&#39;, this)" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-on-primary/85 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">task_alt</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Tarefas concluídas</span>
+          </a>
+          <a href="../categorias/Categorias.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-on-primary/85 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Categorias</span>
+          </a>
+          <a href="#configuracoes" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-on-primary/85 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Configurações</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Perfil do Usuário (Homer) -->
+      <div class="pt-gutter-md border-t border-on-primary/15 flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUm3V06tdDvxMDN9b1BA5Hmwa2RppwhQYtpPzYu8BwQrY9SOfbFDNI1fGB33-9jadEpqJg2TEi-I4fFWdqtMpzsczCK0ZDv6v4Fr4NkrMeW1-FzpBS_fKkmsprdNPVoRYCsDPtgWi6umHLPg0wVNkksZyEMcbNQRErNsjJPs8lvqeVdX9z1MIg57DrpJcwI8eW-vr4pgRislORwjOVjV24vpJLU8ZDvUt3J-4FDMq0FfENm2o" alt="Avatar do Homer Simpson" class="w-11 h-11 rounded-full object-cover border-2 border-secondary shrink-0">
+        <div class="min-w-0 flex-1">
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-primary truncate">Homer Simpson</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-tertiary truncate">Inspetor • Setor 7G</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 min-w-0 p-gutter-xl flex flex-col gap-gutter-lg max-w-[1400px]">
+
+      <!-- TOPO: Saudação, Pesquisa e Botão Nova Tarefa -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-primary">Olá, Homer! 👋</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant mt-0.5">Vamos organizar mais um dia em Springfield?</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center w-72">
+            <span class="sr-only">Procurar uma tarefa</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 pointer-events-none">search</span>
+            <input id="searchInput" type="search" placeholder="Procurar uma tarefa..." oninput="renderTasks()" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest pl-10 pr-4 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-tertiary-container focus:outline-none shadow-sm">
+          </label>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openNewTaskModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-secondary text-on-secondary shadow-sm hover:brightness-95 active:scale-[0.98] transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova tarefa</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- BANNER TEMÁTICO MOTIVACIONAL -->
+      <section aria-label="Mensagem de Springfield" class="rounded-lg bg-secondary-container border border-secondary px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdlyQ9BoFID-j4cMNPSw1EjTyfCpMoD9gXBwm4s8q48qDCHqE5Ic6Z6SukX9hf-Yld1xKbhVBmAfLH0Xy8OTwmL94M0qe4NFqIi1GustzP0ZkcAFX7jU6LGo5quMSJRAmKftGliWG1qXHIMKorL_XBfaqZR2AOVr5cJxn107LLm19NGzyZIyu8a0NOt-7voOKkXx3HEp9lN5G8t4A5dPmumK7rQl3HeSThxII63cv79BATHA" alt="Rosquinha decorativa" class="w-9 h-9 rounded-full object-cover border border-secondary shrink-0">
+          <p id="homerBannerText" data-design-text-token="body-md" class="font-body text-body-md text-on-secondary-container">
+            D&#39;oh! Você ainda tem tarefas pendentes! Não deixe tudo para amanhã, Homer!
+          </p>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md px-3 py-1 rounded-full bg-surface-container-lowest text-primary border border-outline-variant">
+          05 Dez 2026
+        </span>
+      </section>
+
+      <!-- CARDS DE RESUMO (4 COLUNAS) -->
+      <section aria-label="Resumo de tarefas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <!-- Total -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant shadow-sm h-full flex flex-col justify-between">
+          <header class="flex items-center justify-between mb-3">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Total de tarefas</h2>
+            <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">assignment</span>
+            </span>
+          </header>
+          <div>
+            <p id="countTotal" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-primary tabular-nums">6</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Organizadas em Springfield</p>
+          </div>
+        </article>
+
+        <!-- Pendentes -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant shadow-sm h-full flex flex-col justify-between">
+          <header class="flex items-center justify-between mb-3">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Tarefas pendentes</h2>
+            <span class="w-10 h-10 rounded-md bg-secondary-container text-on-secondary-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">pending_actions</span>
+            </span>
+          </header>
+          <div>
+            <p id="countPending" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-primary tabular-nums">4</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Aguardando sua ação</p>
+          </div>
+        </article>
+
+        <!-- Concluídas -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant shadow-sm h-full flex flex-col justify-between">
+          <header class="flex items-center justify-between mb-3">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Tarefas concluídas</h2>
+            <span class="w-10 h-10 rounded-md bg-success-container text-on-success-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            </span>
+          </header>
+          <div>
+            <p id="countCompleted" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-success tabular-nums">1</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Vale uma rosquinha!</p>
+          </div>
+        </article>
+
+        <!-- Atrasadas -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant shadow-sm h-full flex flex-col justify-between">
+          <header class="flex items-center justify-between mb-3">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant">Tarefas atrasadas</h2>
+            <span class="w-10 h-10 rounded-md bg-error-container text-on-error-container inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">warning</span>
+            </span>
+          </header>
+          <div>
+            <p id="countOverdue" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-error tabular-nums">1</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1 text-balance">Atenção antes que o Burns veja</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- CONTEÚDO INFERIOR: LISTA DE TAREFAS + COLUNA CONTEXTUAL (PROGRESSO & CALENDÁRIO) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- LISTA DE TAREFAS (8 COLUNAS) -->
+        <section aria-label="Lista de tarefas" class="xl:col-span-8 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Minhas tarefas de hoje</h2>
+
+            <!-- Filtros -->
+            <div role="tablist" aria-label="Filtrar tarefas" class="flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1 rounded-md">
+              <button type="button" role="tab" aria-selected="true" data-filter="todas" onclick="setStatusFilter(&#39;todas&#39;, this)" class="filter-tab px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Todas</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-filter="pendente" onclick="setStatusFilter(&#39;pendente&#39;, this)" class="filter-tab px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Pendentes</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-filter="andamento" onclick="setStatusFilter(&#39;andamento&#39;, this)" class="filter-tab px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Em andamento</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-filter="concluida" onclick="setStatusFilter(&#39;concluida&#39;, this)" class="filter-tab px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Concluídas</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Container dos cards de tarefa -->
+          <div id="taskListContainer" class="flex flex-col gap-3">
+            <!-- Renderizado via JS com os 6 exemplos do prompt -->
+          </div>
+        </section>
+
+        <!-- COLUNA CONTEXTUAL DIREITA (4 COLUNAS) -->
+        <aside class="xl:col-span-4 flex flex-col gap-gutter-lg">
+
+          <!-- PROGRESSO DO DIA -->
+          <section aria-label="Progresso do dia" class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Progresso do dia</h2>
+              <span id="progressPercent" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">17%</span>
+            </div>
+
+            <div class="w-full h-3.5 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant">
+              <div id="progressBarFill" class="h-full rounded-full bg-completed-green transition-all duration-surface-enter" style="width: 17%;"></div>
+            </div>
+
+            <div class="flex items-center gap-3 pt-1">
+              <span class="material-symbols-outlined text-[20px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+              <p id="progressFeedback" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Excelente! Você está mandando bem! Continue assim para ganhar sua rosquinha.
+              </p>
+            </div>
+          </section>
+
+          <!-- CALENDÁRIO COMPACTO -->
+          <section aria-label="Calendário compacto" class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Dezembro 2026</h2>
+              <div class="flex items-center gap-1">
+                <button type="button" aria-label="Mês anterior" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low">
+                  <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </button>
+                <button type="button" aria-label="Próximo mês" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low">
+                  <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-1">D</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-1">S</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-1">T</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-1">Q</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-1">Q</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-1">S</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-1">S</span>
+
+              <!-- Dias da semana -->
+              <span class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface-variant bg-surface-container-low">29</span>
+              <span class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface-variant bg-surface-container-low">30</span>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">1</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">2</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">3</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-error bg-error-container">4</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm bg-secondary text-on-secondary font-bold shadow-sm">5</button>
+
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">6</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-primary bg-tertiary-container">7</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">8</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">9</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">10</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">11</button>
+              <button type="button" class="py-1.5 rounded-sm font-mono text-mono-sm text-on-surface hover:bg-surface-container-low">12</button>
+            </div>
+
+            <div class="pt-2 border-t border-outline-variant flex items-center justify-between text-on-surface-variant">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Hoje: 5 tarefas</span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-primary">
+                <span class="w-2.5 h-2.5 rounded-full bg-secondary inline-block"></span>
+                <span data-design-text-token="label-sm">Dia atual</span>
+              </span>
+            </div>
+          </section>
+
+          <!-- CATEGORIAS RÁPIDAS -->
+          <section aria-label="Categorias" class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Categorias</h2>
+              <a href="../categorias/Categorias.html" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Ver todas</a>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">Trabalho</span>
+              <span class="px-3 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-md">Pessoal</span>
+              <span class="px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">Compras</span>
+              <span class="px-3 py-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Família</span>
+              <span class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface font-label text-label-md">Estudos</span>
+              <span class="px-3 py-1.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">Lazer</span>
+            </div>
+          </section>
+
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: NOVA TAREFA -->
+  <dialog id="newTaskDialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-standard-01-title" aria-describedby="modal-standard-01-desc" class="rounded-xl bg-surface-container-lowest text-on-surface p-6 shadow-xl border border-outline-variant w-full max-w-lg">
+    <form id="newTaskForm" onsubmit="handleCreateTask(event)" class="flex flex-col gap-4">
+      <header class="flex items-start justify-between gap-4 pb-3 border-b border-outline-variant">
+        <div>
+          <h2 id="modal-standard-01-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Nova tarefa</h2>
+          <p id="modal-standard-01-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-0.5">Adicione os detalhes para organizar seu dia em Springfield.</p>
+        </div>
+        <button type="button" onclick="closeNewTaskModal()" aria-label="Fechar" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+
+      <div class="flex flex-col gap-3.5">
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Título</span>
+          <input id="taskTitleInput" type="text" required placeholder="Ex: Comprar rosquinhas na Lard Lad" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-tertiary-container focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Descrição</span>
+          <textarea id="taskDescInput" rows="2" placeholder="Detalhes da tarefa..." class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-tertiary-container focus:outline-none"></textarea>
+        </label>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Categoria</span>
+            <select id="taskCategoryInput" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-tertiary-container focus:outline-none">
+              <option value="Trabalho">Trabalho</option>
+              <option value="Pessoal">Pessoal</option>
+              <option value="Estudos">Estudos</option>
+              <option value="Compras">Compras</option>
+              <option value="Família">Família</option>
+              <option value="Lazer">Lazer</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Prioridade</span>
+            <select id="taskPriorityInput" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-tertiary-container focus:outline-none">
+              <option value="Alta">Alta</option>
+              <option value="Média" selected>Média</option>
+              <option value="Baixa">Baixa</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Data</span>
+            <input id="taskDateInput" type="date" value="2026-12-05" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-tertiary-container focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Horário</span>
+            <input id="taskTimeInput" type="time" value="15:00" class="w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-tertiary-container focus:outline-none">
+          </label>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-3 pt-3 border-t border-outline-variant">
+        <button type="button" onclick="closeNewTaskModal()" class="px-4 py-2 rounded-md bg-surface-container-low text-on-surface hover:bg-surface-container">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancelar</span>
+        </button>
+        <button type="submit" class="px-5 py-2 rounded-md bg-secondary text-on-secondary hover:brightness-95 shadow-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Salvar</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const tasks = [
+      {
+        id: 1,
+        title: "Comprar rosquinhas na Lard Lad",
+        description: "Caixa com 12 unidades de cobertura rosa antes do turno da tarde.",
+        category: "Compras",
+        due: "Hoje, 11:30",
+        priority: "Alta",
+        status: "pendente",
+        overdue: false
+      },
+      {
+        id: 2,
+        title: "Levar Bart para a escola",
+        description: "Deixar o Bart na Escola Primária de Springfield antes das 08h.",
+        category: "Família",
+        due: "Hoje, 07:45",
+        priority: "Alta",
+        status: "concluida",
+        overdue: false
+      },
+      {
+        id: 3,
+        title: "Revisar relatório da Usina Nuclear",
+        description: "Verificar indicadores de segurança do Setor 7G para o Sr. Burns.",
+        category: "Trabalho",
+        due: "Ontem, 17:00",
+        priority: "Alta",
+        status: "pendente",
+        overdue: true
+      },
+      {
+        id: 4,
+        title: "Assistir TV com a família",
+        description: "Episódio especial de Comichão e Coçadinha na sala de estar.",
+        category: "Lazer",
+        due: "Hoje, 20:00",
+        priority: "Baixa",
+        status: "pendente",
+        overdue: false
+      },
+      {
+        id: 5,
+        title: "Passar no Kwik-E-Mart",
+        description: "Comprar Squishee de cereja e leite para a Maggie.",
+        category: "Compras",
+        due: "Hoje, 16:30",
+        priority: "Média",
+        status: "andamento",
+        overdue: false
+      },
+      {
+        id: 6,
+        title: "Resolver pendências do trabalho",
+        description: "Responder e-mails do Smithers e arquivar planilhas de turno.",
+        category: "Trabalho",
+        due: "Amanhã, 10:00",
+        priority: "Média",
+        status: "andamento",
+        overdue: false
+      }
+    ];
+
+    let activeFilter = "todas";
+
+    function priorityClasses(priority) {
+      if (priority === "Alta") return "bg-error-container text-on-error-container";
+      if (priority === "Média") return "bg-warning-container text-on-warning-container";
+      return "bg-tertiary-container text-on-tertiary-container";
+    }
+
+    function statusLabel(status) {
+      if (status === "concluida") return "Concluída";
+      if (status === "andamento") return "Em andamento";
+      return "Pendente";
+    }
+
+    function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      task.status = task.status === "concluida" ? "pendente" : "concluida";
+      if (task.status === "concluida") task.overdue = false;
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      const idx = tasks.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        tasks.splice(idx, 1);
+        renderTasks();
+      }
+    }
+
+    function setStatusFilter(filter, btnEl) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-tab").forEach(tab => {
+        tab.classList.remove("bg-primary", "text-on-primary");
+        tab.classList.add("text-on-surface-variant");
+        tab.setAttribute("aria-selected", "false");
+      });
+      if (btnEl) {
+        btnEl.classList.add("bg-primary", "text-on-primary");
+        btnEl.classList.remove("text-on-surface-variant");
+        btnEl.setAttribute("aria-selected", "true");
+      }
+      renderTasks();
+    }
+
+    function setNavFilter(nav, el) {
+      if (nav === "concluidas") {
+        const tab = document.querySelector('[data-filter="concluida"]');
+        setStatusFilter("concluida", tab);
+      } else {
+        const tab = document.querySelector('[data-filter="todas"]');
+        setStatusFilter("todas", tab);
+      }
+    }
+
+    function updateSummary() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.status === "concluida").length;
+      const pending = tasks.filter(t => t.status !== "concluida").length;
+      const overdue = tasks.filter(t => t.overdue && t.status !== "concluida").length;
+
+      document.getElementById("countTotal").textContent = total;
+      document.getElementById("countPending").textContent = pending;
+      document.getElementById("countCompleted").textContent = completed;
+      document.getElementById("countOverdue").textContent = overdue;
+
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+      document.getElementById("progressPercent").textContent = pct + "%";
+      document.getElementById("progressBarFill").style.width = pct + "%";
+
+      const banner = document.getElementById("homerBannerText");
+      if (pct === 100 && total > 0) {
+        banner.textContent = "Woohoo! Todas as tarefas concluídas! Uma rosquinha para comemorar suas conquistas!";
+      } else if (pending > 0) {
+        banner.textContent = "D'oh! Você ainda tem " + pending + " tarefas pendentes! Não deixe tudo para amanhã, Homer!";
+      }
+    }
+
+    function renderTasks() {
+      const container = document.getElementById("taskListContainer");
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+
+      const filtered = tasks.filter(task => {
+        const matchesFilter = activeFilter === "todas" || task.status === activeFilter;
+        const matchesQuery = !query || task.title.toLowerCase().includes(query) || task.description.toLowerCase().includes(query) || task.category.toLowerCase().includes(query);
+        return matchesFilter && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-8 text-center rounded-lg bg-surface-container-low border border-outline-variant"><p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Nenhuma tarefa encontrada por aqui. Que tal uma pausa no Moe?</p></div>';
+        updateSummary();
+        return;
+      }
+
+      container.innerHTML = filtered.map(task => {
+        const isDone = task.status === "concluida";
+        return `
+          <article class="rounded-lg border ${isDone ? 'border-outline-variant bg-surface-container-low/60' : 'border-outline-variant bg-surface-container-lowest hover:border-primary'} p-4 transition-colors duration-state-change flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3.5 min-w-0 flex-1">
+              <button
+                type="button"
+                onclick="toggleTask(${task.id})"
+                aria-label="${isDone ? 'Desmarcar tarefa' : 'Concluir tarefa'}"
+                class="mt-0.5 w-6 h-6 rounded-sm border-2 flex items-center justify-center shrink-0 transition-colors duration-state-change ${isDone ? 'bg-completed-green border-completed-green text-on-primary' : 'border-outline bg-surface-container-lowest hover:border-primary'}"
+              >
+                ${isDone ? '<span class="material-symbols-outlined text-[16px]">check</span>' : ''}
+              </button>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md ${isDone ? 'line-through text-on-surface-variant' : 'text-on-surface'}">${task.title}</h3>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full ${priorityClasses(task.priority)}">${task.priority}</span>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">${task.description}</p>
+                <div class="flex flex-wrap items-center gap-3 mt-2.5">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container">${task.category}</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm ${task.overdue && !isDone ? 'text-error' : 'text-on-surface-variant'} flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+                    ${task.due}
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">• ${statusLabel(task.status)}</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="deleteTask(${task.id})"
+              aria-label="Excluir tarefa"
+              title="Excluir tarefa"
+              class="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-on-error-container shrink-0 transition-colors duration-state-change"
+            >
+              <span class="material-symbols-outlined text-[18px]">more_horiz</span>
+            </button>
+          </article>
+        `;
+      }).join("");
+
+      updateSummary();
+    }
+
+    function openNewTaskModal() {
+      const dialog = document.getElementById("newTaskDialog");
+      if (dialog && typeof dialog.showModal === "function") {
+        dialog.showModal();
+      }
+    }
+
+    function closeNewTaskModal() {
+      const dialog = document.getElementById("newTaskDialog");
+      if (dialog && typeof dialog.close === "function") {
+        dialog.close();
+      }
+    }
+
+    function handleCreateTask(event) {
+      event.preventDefault();
+      const title = document.getElementById("taskTitleInput").value.trim();
+      const desc = document.getElementById("taskDescInput").value.trim() || "Tarefa adicionada ao painel de Springfield.";
+      const category = document.getElementById("taskCategoryInput").value;
+      const priority = document.getElementById("taskPriorityInput").value;
+      const dateVal = document.getElementById("taskDateInput").value;
+      const timeVal = document.getElementById("taskTimeInput").value;
+
+      if (!title) return;
+      tasks.unshift({
+        id: Date.now(),
+        title: title,
+        description: desc,
+        category: category,
+        due: (dateVal === "2026-12-05" ? "Hoje" : dateVal) + ", " + timeVal,
+        priority: priority,
+        status: "pendente",
+        overdue: false
+      });
+
+      document.getElementById("newTaskForm").reset();
+      closeNewTaskModal();
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Springfield Tasks — Lista de Tarefas</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Capriola&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Mobile Topbar -->
+  <header class="mobile-topbar d-lg-none d-flex align-items-center justify-content-between px-3 py-2">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-outline-light border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas" aria-label="Abrir menu">
+        <i class="fa-solid fa-bars fa-lg"></i>
+      </button>
+      <span class="brand-title fs-4 mb-0">Springfield Tasks</span>
+    </div>
+    <button type="button" class="btn btn-simpsons btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#newTaskModal">
+      <i class="fa-solid fa-plus me-1"></i> Nova
+    </button>
+  </header>
+
+  <div class="app-shell d-flex">
+    <!-- SIDEBAR RESPONSIVA (Offcanvas no mobile, fixa no desktop lg+) -->
+    <aside class="offcanvas-lg offcanvas-start sidebar-springfield d-flex flex-column justify-content-between p-4" tabindex="-1" id="sidebarOffcanvas" aria-label="Menu principal">
+      <div>
+        <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-light border-opacity-25">
+          <div class="d-flex align-items-center gap-3">
+            <div class="logo-box d-flex align-items-center justify-content-center flex-shrink-0">
+              <img src="rosquinha.png" alt="Logo Springfield Tasks" class="logo-img">
+            </div>
+            <div>
+              <span class="brand-title d-block lh-1">Springfield Tasks</span>
+              <span class="brand-subtitle d-block mt-1">Produtividade Setor 7G</span>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebarOffcanvas" aria-label="Fechar menu"></button>
+        </div>
+
+        <!-- Card temático / Clima -->
+        <div class="springfield-weather-card rounded-3 overflow-hidden mb-4">
+          <div class="p-3 d-flex align-items-center justify-content-between gap-2">
+            <div class="min-w-0">
+              <span id="weatherLocation" class="d-block fw-semibold small text-navy text-truncate">Springfield • Setor 7G</span>
+              <span id="weatherDescription" class="d-block extra-small text-navy-muted text-truncate">Carregando clima...</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+              <span id="weatherTemp" class="fw-bold small text-navy">--°C</span>
+              <i id="weatherIcon" class="fa-solid fa-sun fa-lg text-warning"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegação -->
+        <nav class="nav flex-column gap-1" aria-label="Navegação de tarefas">
+          <a href="#todas" class="nav-link-springfield active" data-nav="todas">
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="#minhas-tarefas" class="nav-link-springfield" data-nav="todas">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Minhas tarefas</span>
+          </a>
+          <a href="#hoje" class="nav-link-springfield" data-nav="hoje">
+            <i class="fa-solid fa-calendar-day"></i>
+            <span>Hoje</span>
+          </a>
+          <a href="#importantes" class="nav-link-springfield" data-nav="importantes">
+            <i class="fa-solid fa-star"></i>
+            <span>Importantes</span>
+          </a>
+          <a href="#concluidas" class="nav-link-springfield" data-nav="concluidas">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Concluídas</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Rodapé da Sidebar -->
+      <div class="pt-3 mt-4 border-top border-light border-opacity-25 d-flex align-items-center gap-3">
+        <div class="avatar-circle d-flex align-items-center justify-content-center flex-shrink-0">
+          <i class="fa-solid fa-user-astronaut text-navy"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="mb-0 fw-semibold text-white text-truncate small">Homer Simpson</p>
+          <p class="mb-0 extra-small text-sky text-truncate">Inspetor • Setor 7G</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content flex-grow-1 p-3 p-md-4 p-xl-5">
+      <div class="container-fluid px-0" style="max-width: 1320px;">
+
+        <!-- TOPO: Saudação, Pesquisa e Botão Nova Tarefa -->
+        <header class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="display-title mb-1">Olá, Homer! 👋</h1>
+            <p class="text-muted mb-0">Vamos organizar mais um dia em Springfield?</p>
+          </div>
+
+          <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
+            <div class="search-wrapper position-relative">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input id="searchInput" type="search" class="form-control search-input" placeholder="Procurar uma tarefa..." aria-label="Procurar uma tarefa">
+            </div>
+
+            <button type="button" class="btn btn-simpsons d-none d-lg-inline-flex align-items-center justify-content-center gap-2 px-4 py-2" data-bs-toggle="modal" data-bs-target="#newTaskModal">
+              <i class="fa-solid fa-plus"></i>
+              <span>Nova tarefa</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- BANNER MOTIVACIONAL -->
+        <section aria-label="Mensagem de Springfield" class="banner-springfield rounded-3 px-4 py-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <span class="donut-badge d-inline-flex align-items-center justify-content-center flex-shrink-0">
+              <i class="fa-solid fa-cookie-bite text-navy"></i>
+            </span>
+            <p id="homerBannerText" class="mb-0 small fw-medium text-navy">
+              D'oh! Você ainda tem tarefas pendentes! Não deixe tudo para amanhã, Homer!
+            </p>
+          </div>
+          <span id="currentDateBadge" class="badge rounded-pill bg-white text-navy border px-3 py-2">
+            Hoje
+          </span>
+        </section>
+
+        <!-- CARDS DE RESUMO (4 COLUNAS RESPONSIVAS) -->
+        <section aria-label="Resumo de tarefas" class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <article class="summary-card h-100 p-3 p-md-4 rounded-3">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 text-muted mb-0">Total de tarefas</h2>
+                <span class="icon-box icon-box-primary">
+                  <i class="fa-solid fa-clipboard-list"></i>
+                </span>
+              </div>
+              <p id="countTotal" class="stat-number mb-1">0</p>
+              <p class="extra-small text-muted mb-0">Organizadas em Springfield</p>
+            </article>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <article class="summary-card h-100 p-3 p-md-4 rounded-3">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 text-muted mb-0">Tarefas pendentes</h2>
+                <span class="icon-box icon-box-warning">
+                  <i class="fa-solid fa-hourglass-half"></i>
+                </span>
+              </div>
+              <p id="countPending" class="stat-number mb-1">0</p>
+              <p class="extra-small text-muted mb-0">Aguardando sua ação</p>
+            </article>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <article class="summary-card h-100 p-3 p-md-4 rounded-3">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 text-muted mb-0">Tarefas concluídas</h2>
+                <span class="icon-box icon-box-success">
+                  <i class="fa-solid fa-circle-check"></i>
+                </span>
+              </div>
+              <p id="countCompleted" class="stat-number text-success mb-1">0</p>
+              <p class="extra-small text-muted mb-0">Vale uma rosquinha!</p>
+            </article>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-3">
+            <article class="summary-card h-100 p-3 p-md-4 rounded-3">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 text-muted mb-0">Tarefas atrasadas</h2>
+                <span class="icon-box icon-box-danger">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+              </div>
+              <p id="countOverdue" class="stat-number text-danger mb-1">0</p>
+              <p class="extra-small text-muted mb-0">Atenção antes que o Burns veja</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- CONTEÚDO INFERIOR: LISTA DE TAREFAS + COLUNA CONTEXTUAL -->
+        <div class="row g-4 align-items-start">
+
+          <!-- LISTA DE TAREFAS (8 COLUNAS NO XL) -->
+          <section aria-label="Lista de tarefas" class="col-12 col-xl-8">
+            <div class="panel-card p-3 p-md-4 rounded-4">
+              <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+                <h2 id="listHeading" class="section-title mb-0">Minhas tarefas</h2>
+
+                <!-- Filtros -->
+                <div class="filter-tabs d-flex flex-wrap gap-1 p-1 rounded-3" role="tablist" aria-label="Filtrar tarefas">
+                  <button type="button" role="tab" aria-selected="true" data-filter="todas" class="btn btn-sm filter-tab active">Todas</button>
+                  <button type="button" role="tab" aria-selected="false" data-filter="pendente" class="btn btn-sm filter-tab">Pendentes</button>
+                  <button type="button" role="tab" aria-selected="false" data-filter="andamento" class="btn btn-sm filter-tab">Em andamento</button>
+                  <button type="button" role="tab" aria-selected="false" data-filter="concluida" class="btn btn-sm filter-tab">Concluídas</button>
+                </div>
+              </div>
+
+              <!-- Container dos cards de tarefa -->
+              <div id="taskListContainer" class="d-flex flex-column gap-3">
+                <!-- Renderizado via app.js -->
+              </div>
+            </div>
+          </section>
+
+          <!-- COLUNA CONTEXTUAL DIREITA (4 COLUNAS NO XL) -->
+          <aside class="col-12 col-xl-4 d-flex flex-column gap-4">
+
+            <!-- PROGRESSO DO DIA -->
+            <section aria-label="Progresso do dia" class="panel-card p-4 rounded-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="section-title mb-0">Progresso do dia</h2>
+                <span id="progressPercent" class="mono-badge">0%</span>
+              </div>
+
+              <div class="progress progress-springfield mb-3" role="progressbar" aria-label="Progresso das tarefas" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div id="progressBarFill" class="progress-bar bg-completed-green" style="width: 0%"></div>
+              </div>
+
+              <div class="d-flex align-items-start gap-2">
+                <i class="fa-solid fa-trophy text-success mt-1"></i>
+                <p id="progressFeedback" class="small text-muted mb-0">
+                  Comece marcando suas tarefas para ganhar sua rosquinha!
+                </p>
+              </div>
+            </section>
+
+            <!-- CALENDÁRIO COMPACTO -->
+            <section aria-label="Calendário compacto" class="panel-card p-4 rounded-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 id="calendarMonthTitle" class="section-title mb-0">Dezembro 2026</h2>
+                <div class="d-flex align-items-center gap-1">
+                  <button type="button" id="prevMonthBtn" class="btn btn-sm btn-light rounded-circle calendar-nav-btn" aria-label="Mês anterior">
+                    <i class="fa-solid fa-chevron-left fa-xs"></i>
+                  </button>
+                  <button type="button" id="nextMonthBtn" class="btn btn-sm btn-light rounded-circle calendar-nav-btn" aria-label="Próximo mês">
+                    <i class="fa-solid fa-chevron-right fa-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="calendar-grid text-center mb-3" id="calendarGrid">
+                <!-- Renderizado via app.js -->
+              </div>
+
+              <div class="pt-2 border-top d-flex align-items-center justify-content-between extra-small text-muted">
+                <span id="calendarTodayCount">Hoje: 0 tarefas</span>
+                <span class="d-inline-flex align-items-center gap-1 text-navy fw-semibold">
+                  <span class="calendar-dot-today"></span>
+                  Dia atual
+                </span>
+              </div>
+            </section>
+
+            <!-- CATEGORIAS RÁPIDAS -->
+            <section aria-label="Categorias" class="panel-card p-4 rounded-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="section-title mb-0">Categorias</h2>
+                <button type="button" id="clearCategoryBtn" class="btn btn-link btn-sm p-0 text-decoration-none d-none">Limpar filtro</button>
+              </div>
+              <div id="categoryChips" class="d-flex flex-wrap gap-2">
+                <button type="button" class="category-chip" data-category="Trabalho">Trabalho</button>
+                <button type="button" class="category-chip" data-category="Pessoal">Pessoal</button>
+                <button type="button" class="category-chip" data-category="Compras">Compras</button>
+                <button type="button" class="category-chip" data-category="Família">Família</button>
+                <button type="button" class="category-chip" data-category="Estudos">Estudos</button>
+                <button type="button" class="category-chip" data-category="Lazer">Lazer</button>
+              </div>
+            </section>
+
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: NOVA TAREFA (Bootstrap 5 Modal) -->
+  <div class="modal fade" id="newTaskModal" tabindex="-1" aria-labelledby="newTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <form id="newTaskForm">
+          <div class="modal-header border-bottom">
+            <div>
+              <h2 class="modal-title section-title fs-4" id="newTaskModalLabel">Nova tarefa</h2>
+              <p class="small text-muted mb-0">Adicione os detalhes para organizar seu dia em Springfield.</p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+
+          <div class="modal-body d-flex flex-column gap-3">
+            <div>
+              <label for="taskTitleInput" class="form-label small fw-semibold text-navy">Título</label>
+              <input id="taskTitleInput" type="text" class="form-control" required placeholder="Ex: Comprar rosquinhas na Lard Lad">
+            </div>
+
+            <div>
+              <label for="taskDescInput" class="form-label small fw-semibold text-navy">Descrição</label>
+              <textarea id="taskDescInput" rows="2" class="form-control" placeholder="Detalhes da tarefa..."></textarea>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <label for="taskCategoryInput" class="form-label small fw-semibold text-navy">Categoria</label>
+                <select id="taskCategoryInput" class="form-select">
+                  <option value="Trabalho">Trabalho</option>
+                  <option value="Pessoal">Pessoal</option>
+                  <option value="Estudos">Estudos</option>
+                  <option value="Compras">Compras</option>
+                  <option value="Família">Família</option>
+                  <option value="Lazer">Lazer</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label for="taskPriorityInput" class="form-label small fw-semibold text-navy">Prioridade</label>
+                <select id="taskPriorityInput" class="form-select">
+                  <option value="Alta">Alta</option>
+                  <option value="Média" selected>Média</option>
+                  <option value="Baixa">Baixa</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <label for="taskDateInput" class="form-label small fw-semibold text-navy">Data</label>
+                <input id="taskDateInput" type="date" class="form-control">
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label for="taskTimeInput" class="form-label small fw-semibold text-navy">Horário</label>
+                <input id="taskTimeInput" type="time" class="form-control" value="15:00">
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-simpsons px-4">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3 JS Bundle CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <!-- Pure JS App -->
+  <script src="app.js"></script>
+</body>
+</html>
