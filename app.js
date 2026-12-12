@@ -1,8 +1,12 @@
-// Pure Vanilla JavaScript — Springfield Tasks
-(function () {
-  "use strict";
-
-  const STORAGE_KEY = "springfield_tasks_v1";
+// Pure Vanilla JavaScript (ES Module) — Springfield Tasks
+import { ensureAuthenticatedUser } from "./js/firebase.js";
+import {
+  migrateOrSeedTasks,
+  subscribeToTasks,
+  addTask,
+  updateTask,
+  deleteTask as removeTask
+} from "./js/dbService.js";
 
   const defaultTasks = [
     {
@@ -67,7 +71,11 @@
     }
   ];
 
-  let tasks = loadTasks();
+  let tasks = [];
+  let currentUid = null;
+  let isLoading = true;
+  let loadError = null;
+  let unsubscribeTasks = null;
   let activeFilter = "todas";
   let activeNav = "todas";
   let activeCategory = "";
@@ -80,27 +88,10 @@
   const clearCategoryBtn = document.getElementById("clearCategoryBtn");
   const listHeading = document.getElementById("listHeading");
 
-  function loadTasks() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      // Fallback to default tasks if localStorage is unavailable
-    }
-    return defaultTasks.map(function (t) {
-      return Object.assign({}, t);
-    });
-  }
-
-  function saveTasks() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    } catch (e) {
-      // Ignore storage quota errors
-    }
+  function showActionError(message) {
+    console.error(message);
+    loadError = message;
+    renderTasks();
   }
 
   function escapeHtml(str) {
@@ -121,28 +112,32 @@
     return "Pendente";
   }
 
-  function toggleTask(id) {
+  async function toggleTask(id) {
+    if (!currentUid) return;
     const task = tasks.find(function (t) {
       return t.id === id;
     });
     if (!task) return;
 
-    task.status = task.status === "concluida" ? "pendente" : "concluida";
-    if (task.status === "concluida") {
-      task.overdue = false;
+    const nextStatus = task.status === "concluida" ? "pendente" : "concluida";
+    const updates = { status: nextStatus };
+    if (nextStatus === "concluida") {
+      updates.overdue = false;
     }
-    saveTasks();
-    renderTasks();
+
+    try {
+      await updateTask(currentUid, id, updates);
+    } catch (error) {
+      showActionError("Não foi possível atualizar a tarefa. Tente novamente.");
+    }
   }
 
-  function deleteTask(id) {
-    const idx = tasks.findIndex(function (t) {
-      return t.id === id;
-    });
-    if (idx !== -1) {
-      tasks.splice(idx, 1);
-      saveTasks();
-      renderTasks();
+  async function deleteTask(id) {
+    if (!currentUid) return;
+    try {
+      await removeTask(currentUid, id);
+    } catch (error) {
+      showActionError("Não foi possível excluir a tarefa. Tente novamente.");
     }
   }
 
@@ -210,6 +205,25 @@
   }
 
   function renderTasks() {
+    if (isLoading) {
+      taskListContainer.innerHTML =
+        '<div class="p-4 text-center rounded-3 bg-light border">' +
+        '<div class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></div>' +
+        '<span class="text-muted small">Carregando tarefas do Setor 7G...</span>' +
+        "</div>";
+      updateSummary();
+      return;
+    }
+
+    if (loadError) {
+      taskListContainer.innerHTML =
+        '<div class="p-4 text-center rounded-3 bg-danger-subtle border border-danger-subtle">' +
+        '<p class="mb-0 text-danger small fw-semibold">' + escapeHtml(loadError) + "</p>" +
+        "</div>";
+      updateSummary();
+      return;
+    }
+
     const filtered = getFilteredTasks();
 
     if (filtered.length === 0) {
@@ -262,7 +276,7 @@
   taskListContainer.addEventListener("click", function (event) {
     const btn = event.target.closest("button[data-action]");
     if (!btn) return;
-    const id = Number(btn.getAttribute("data-id"));
+    const id = btn.getAttribute("data-id");
     const action = btn.getAttribute("data-action");
     if (action === "toggle") toggleTask(id);
     if (action === "delete") deleteTask(id);
@@ -345,10 +359,15 @@
   });
 
   // Create new task
-  newTaskForm.addEventListener("submit", function (event) {
+  newTaskForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (!currentUid) return;
+
     const title = document.getElementById("taskTitleInput").value.trim();
     if (!title) return;
+
+    const submitBtn = newTaskForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     const desc =
       document.getElementById("taskDescInput").value.trim() ||
@@ -361,28 +380,30 @@
     const todayStr = new Date().toISOString().split("T")[0];
     const dateLabel = !dateVal || dateVal === todayStr ? "Hoje" : dateVal;
 
-    tasks.unshift({
-      id: Date.now(),
-      title: title,
-      description: desc,
-      category: category,
-      due: dateLabel + ", " + timeVal,
-      priority: priority,
-      status: "pendente",
-      overdue: false
-    });
+    try {
+      await addTask(currentUid, {
+        title: title,
+        description: desc,
+        category: category,
+        due: dateLabel + ", " + timeVal,
+        priority: priority,
+        status: "pendente",
+        overdue: false
+      });
 
-    saveTasks();
-    newTaskForm.reset();
-    if (taskDateInput) taskDateInput.value = todayStr;
+      newTaskForm.reset();
+      if (taskDateInput) taskDateInput.value = todayStr;
 
-    const modalEl = document.getElementById("newTaskModal");
-    if (modalEl && window.bootstrap) {
-      const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
-      if (modalInstance) modalInstance.hide();
+      const modalEl = document.getElementById("newTaskModal");
+      if (modalEl && window.bootstrap) {
+        const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) modalInstance.hide();
+      }
+    } catch (error) {
+      showActionError("Erro ao salvar nova tarefa no Firebase.");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
-
-    renderTasks();
   });
 
   // Set default date in modal & badge
@@ -469,30 +490,57 @@
     });
   }
 
-  // Weather API (Open-Meteo — free, no API key required)
+  // Weather API (Open-Meteo - free, no API key required)
   function getWeatherInfo(code) {
-    if (code === 0) return { desc: "Céu limpo", icon: "fa-sun text-warning" };
+    if (code === 0) return { desc: "C?u limpo", icon: "fa-sun text-warning" };
     if (code <= 3) return { desc: "Parcialmente nublado", icon: "fa-cloud-sun text-warning" };
     if (code <= 48) return { desc: "Nublado / Neblina", icon: "fa-cloud text-secondary" };
     if (code <= 67 || (code >= 80 && code <= 82)) return { desc: "Chuva", icon: "fa-cloud-rain text-primary" };
     if (code <= 77 || (code >= 85 && code <= 86)) return { desc: "Neve", icon: "fa-snowflake text-info" };
     if (code >= 95) return { desc: "Tempestade", icon: "fa-bolt text-warning" };
-    return { desc: "Tempo variável", icon: "fa-cloud-sun text-warning" };
+    return { desc: "Tempo vari?vel", icon: "fa-cloud-sun text-warning" };
+  }
+
+  function getWeatherElements() {
+    return {
+      tempEl: document.getElementById("weatherTemp"),
+      descEl: document.getElementById("weatherDescription"),
+      locEl: document.getElementById("weatherLocation"),
+      iconEl: document.getElementById("weatherIcon"),
+    };
+  }
+
+  function setWeatherStatus(message) {
+    const els = getWeatherElements();
+    if (els.descEl) els.descEl.textContent = message;
+  }
+
+  function toCoordinate(value) {
+    const num = typeof value === "string" ? parseFloat(value) : value;
+    return Number.isFinite(num) ? num : null;
   }
 
   function fetchWeather(lat, lon, label) {
-    const tempEl = document.getElementById("weatherTemp");
-    const descEl = document.getElementById("weatherDescription");
-    const locEl = document.getElementById("weatherLocation");
-    const iconEl = document.getElementById("weatherIcon");
-    if (!tempEl || !descEl || !locEl || !iconEl) return;
+    const els = getWeatherElements();
+    if (!els.tempEl || !els.descEl || !els.locEl || !els.iconEl) return;
+
+    const latitude = toCoordinate(lat);
+    const longitude = toCoordinate(lon);
+    if (latitude === null || longitude === null) {
+      els.locEl.textContent = label || "Localiza??o indispon?vel";
+      els.descEl.textContent = "N?o foi poss?vel obter sua localiza??o";
+      return;
+    }
 
     const url =
       "https://api.open-meteo.com/v1/forecast?latitude=" +
-      lat +
+      encodeURIComponent(latitude) +
       "&longitude=" +
-      lon +
+      encodeURIComponent(longitude) +
       "&current=temperature_2m,weather_code&timezone=auto";
+
+    els.locEl.textContent = label || "Sua localiza??o";
+    setWeatherStatus("Carregando clima...");
 
     fetch(url)
       .then(function (res) {
@@ -500,70 +548,140 @@
         return res.json();
       })
       .then(function (data) {
-        if (!data || !data.current) return;
+        if (!data || !data.current) throw new Error("Weather payload missing");
         const temp = Math.round(data.current.temperature_2m);
         const info = getWeatherInfo(data.current.weather_code);
-        locEl.textContent = label;
-        tempEl.textContent = temp + "°C";
-        descEl.textContent = info.desc;
-        iconEl.className = "fa-solid fa-lg " + info.icon;
+        els.locEl.textContent = label || "Sua localiza??o";
+        els.tempEl.textContent = temp + "?C";
+        els.descEl.textContent = info.desc;
+        els.iconEl.className = "fa-solid fa-lg " + info.icon;
       })
       .catch(function () {
-        descEl.textContent = "Clima indisponível";
+        els.descEl.textContent = "Clima indispon?vel no momento";
       });
   }
 
+  function formatLocationLabel(geo) {
+    if (!geo) return "Sua localiza??o";
+    const city = geo.city || geo.locality || geo.town || geo.village || "";
+    const region = geo.principalSubdivision || geo.region || geo.state || "";
+    const country = geo.countryName || geo.country || "";
+    const parts = [];
+    if (city) parts.push(city);
+    if (region && region !== city) parts.push(region);
+    if (!parts.length && country) parts.push(country);
+    return parts.length ? parts.join(", ") : "Sua localiza??o";
+  }
+
   function fetchCityAndWeather(lat, lon) {
+    const latitude = toCoordinate(lat);
+    const longitude = toCoordinate(lon);
+    if (latitude === null || longitude === null) {
+      fetchWeatherByIP();
+      return;
+    }
+
     const geoUrl =
       "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
-      lat +
+      encodeURIComponent(latitude) +
       "&longitude=" +
-      lon +
+      encodeURIComponent(longitude) +
       "&localityLanguage=pt";
 
     fetch(geoUrl)
       .then(function (res) {
+        if (!res.ok) throw new Error("Reverse geocode failed");
         return res.json();
       })
       .then(function (geo) {
-        const city =
-          (geo && (geo.city || geo.locality || geo.principalSubdivision)) ||
-          "Sua localização";
-        fetchWeather(lat, lon, city);
+        fetchWeather(latitude, longitude, formatLocationLabel(geo));
       })
       .catch(function () {
-        fetchWeather(lat, lon, "Sua localização");
+        // Se o reverse geocode falhar, ainda mostramos o clima da coordenada detectada.
+        fetchWeather(latitude, longitude, "Sua localiza??o");
       });
+  }
+
+  function normalizeIpGeo(data) {
+    if (!data) return null;
+    const lat = toCoordinate(data.latitude ?? data.lat);
+    const lon = toCoordinate(data.longitude ?? data.lon ?? data.lng);
+    if (lat === null || lon === null) return null;
+    return {
+      latitude: lat,
+      longitude: lon,
+      city: data.city || data.locality || data.town || data.village || "",
+      principalSubdivision: data.region || data.state || data.principalSubdivision || "",
+      countryName: data.country_name || data.countryName || data.country || "",
+    };
   }
 
   function fetchWeatherByIP() {
-    fetch("https://get.geojs.io/v1/ip/geo.json")
-      .then(function (res) {
-        if (!res.ok) throw new Error("IP geo failed");
-        return res.json();
-      })
-      .then(function (geo) {
-        if (geo && geo.latitude && geo.longitude) {
-          fetchWeather(geo.latitude, geo.longitude, geo.city || "Sua cidade");
-        } else {
-          fetchWeather(44.0462, -123.022, "Springfield • Setor 7G");
-        }
-      })
-      .catch(function () {
-        fetchWeather(44.0462, -123.022, "Springfield • Setor 7G");
-      });
+    const providers = [
+      {
+        url: "https://get.geojs.io/v1/ip/geo.json",
+        parse: function (data) { return normalizeIpGeo(data); },
+      },
+      {
+        url: "https://ipwho.is/",
+        parse: function (data) {
+          if (!data || data.success === false) return null;
+          return normalizeIpGeo(data);
+        },
+      },
+    ];
+
+    let index = 0;
+
+    function tryNext() {
+      if (index >= providers.length) {
+        const els = getWeatherElements();
+        if (els.locEl) els.locEl.textContent = "Localiza??o indispon?vel";
+        if (els.descEl) els.descEl.textContent = "Ative a localiza??o para ver o clima local";
+        if (els.tempEl) els.tempEl.textContent = "--?C";
+        if (els.iconEl) els.iconEl.className = "fa-solid fa-location-dot fa-lg text-warning";
+        return;
+      }
+
+      const provider = providers[index++];
+      fetch(provider.url)
+        .then(function (res) {
+          if (!res.ok) throw new Error("IP geo failed");
+          return res.json();
+        })
+        .then(function (data) {
+          const geo = provider.parse(data);
+          if (!geo) throw new Error("IP geo missing coordinates");
+          fetchWeather(geo.latitude, geo.longitude, formatLocationLabel(geo));
+        })
+        .catch(function () {
+          tryNext();
+        });
+    }
+
+    tryNext();
   }
 
   (function initWeather() {
+    const els = getWeatherElements();
+    if (els.locEl) els.locEl.textContent = "Detectando localiza??o...";
+    if (els.descEl) els.descEl.textContent = "Carregando clima...";
+    if (els.tempEl) els.tempEl.textContent = "--?C";
+
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
         function (pos) {
           fetchCityAndWeather(pos.coords.latitude, pos.coords.longitude);
         },
         function () {
+          // Permiss?o negada, timeout ou indispon?vel: usa fallback por IP.
           fetchWeatherByIP();
         },
-        { timeout: 5000 }
+        {
+          enableHighAccuracy: false,
+          timeout: 8000,
+          maximumAge: 600000,
+        }
       );
     } else {
       fetchWeatherByIP();
@@ -572,4 +690,34 @@
 
   renderCalendar();
   renderTasks();
-})();
+
+  async function initApp() {
+    try {
+      currentUid = await ensureAuthenticatedUser();
+      await migrateOrSeedTasks(currentUid, defaultTasks);
+
+      unsubscribeTasks = subscribeToTasks(
+        currentUid,
+        function (fetchedTasks) {
+          tasks = fetchedTasks;
+          isLoading = false;
+          loadError = null;
+          renderTasks();
+        },
+        function (error) {
+          console.error("Firestore subscription error:", error);
+          isLoading = false;
+          loadError = "Erro ao sincronizar tarefas com o Firebase.";
+          renderTasks();
+        }
+      );
+    } catch (error) {
+      console.error("Firebase initialization error:", error);
+      isLoading = false;
+      const detail = error && (error.code || error.message) ? " (" + (error.code || error.message) + ")" : "";
+      loadError = "Não foi possível conectar ao Firebase" + detail + ".";
+      renderTasks();
+    }
+  }
+
+  initApp();
