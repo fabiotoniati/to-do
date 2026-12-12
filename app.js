@@ -3,6 +3,7 @@ import {
   subscribeToAuth,
   registerWithEmail,
   loginWithEmail,
+  loginWithGoogle,
   logoutUser
 } from "./js/firebase.js";
 import {
@@ -706,6 +707,7 @@ import {
   const authPasswordInput = document.getElementById("authPasswordInput");
   const authErrorBox = document.getElementById("authErrorBox");
   const authSubmitBtn = document.getElementById("authSubmitBtn");
+  const googleLoginBtn = document.getElementById("googleLoginBtn");
   const userEmailDisplay = document.getElementById("userEmailDisplay");
   const logoutBtn = document.getElementById("logoutBtn");
 
@@ -740,6 +742,8 @@ import {
       return "E-mail ou senha incorretos.";
     }
     if (code === "auth/too-many-requests") return "Muitas tentativas. Aguarde um momento.";
+    if (code === "auth/popup-closed-by-user") return "Login com Google cancelado.";
+    if (code === "auth/popup-blocked") return "O pop-up foi bloqueado pelo navegador. Libere os pop-ups e tente novamente.";
     return "Erro ao autenticar (" + (code || "desconhecido") + ").";
   }
 
@@ -770,6 +774,21 @@ import {
       } finally {
         authSubmitBtn.disabled = false;
         authSubmitBtn.textContent = authMode === "login" ? "Entrar" : "Criar conta";
+      }
+    });
+  }
+
+  if (googleLoginBtn) {
+    googleLoginBtn.addEventListener("click", async function () {
+      authErrorBox.classList.add("d-none");
+      googleLoginBtn.disabled = true;
+      try {
+        await loginWithGoogle();
+      } catch (error) {
+        authErrorBox.textContent = formatAuthError(error);
+        authErrorBox.classList.remove("d-none");
+      } finally {
+        googleLoginBtn.disabled = false;
       }
     });
   }
