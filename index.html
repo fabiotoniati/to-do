@@ -20,6 +20,45 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Auth View (Login / Cadastro) -->
+  <main id="authView" class="min-vh-100 d-flex align-items-center justify-content-center p-3 bg-light">
+    <div class="card border-0 shadow-sm rounded-4 w-100" style="max-width: 420px;">
+      <div class="card-body p-4 p-sm-5">
+        <div class="text-center mb-4">
+          <div class="logo-box d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;">
+            <img src="rosquinha.png" alt="Logo Springfield Tasks" class="logo-img">
+          </div>
+          <h1 class="brand-title fs-2 mb-1 text-navy">Springfield Tasks</h1>
+          <p class="small text-muted mb-0">Entre ou crie sua conta para salvar suas tarefas</p>
+        </div>
+
+        <div class="btn-group w-100 mb-4" role="group" aria-label="Modo de autenticação">
+          <button type="button" id="authTabLogin" class="btn btn-primary active">Entrar</button>
+          <button type="button" id="authTabRegister" class="btn btn-outline-primary">Criar conta</button>
+        </div>
+
+        <form id="authForm">
+          <div class="mb-3">
+            <label for="authEmailInput" class="form-label small fw-semibold text-navy">E-mail</label>
+            <input id="authEmailInput" type="email" class="form-control" placeholder="homer@springfield.com" required autocomplete="email">
+          </div>
+
+          <div class="mb-3">
+            <label for="authPasswordInput" class="form-label small fw-semibold text-navy">Senha</label>
+            <input id="authPasswordInput" type="password" class="form-control" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="current-password">
+          </div>
+
+          <div id="authErrorBox" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
+
+          <button type="submit" id="authSubmitBtn" class="btn btn-simpsons w-100 py-2 fw-semibold">
+            Entrar
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="appContainer" class="d-none">
   <!-- Mobile Topbar -->
   <header class="mobile-topbar d-lg-none d-flex align-items-center justify-content-between px-3 py-2">
     <div class="d-flex align-items-center gap-2">
@@ -90,14 +129,19 @@
       </div>
 
       <!-- Rodapé da Sidebar -->
-      <div class="pt-3 mt-4 border-top border-light border-opacity-25 d-flex align-items-center gap-3">
-        <div class="avatar-circle d-flex align-items-center justify-content-center flex-shrink-0">
-          <i class="fa-solid fa-user-astronaut text-navy"></i>
+      <div class="pt-3 mt-4 border-top border-light border-opacity-25 d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <div class="avatar-circle d-flex align-items-center justify-content-center flex-shrink-0">
+            <i class="fa-solid fa-user-astronaut text-navy"></i>
+          </div>
+          <div class="min-w-0">
+            <p id="userEmailDisplay" class="mb-0 fw-semibold text-white text-truncate small">Usuário</p>
+            <p class="mb-0 extra-small text-sky text-truncate">Setor 7G</p>
+          </div>
         </div>
-        <div class="min-w-0">
-          <p class="mb-0 fw-semibold text-white text-truncate small">Homer Simpson</p>
-          <p class="mb-0 extra-small text-sky text-truncate">Inspetor • Setor 7G</p>
-        </div>
+        <button type="button" id="logoutBtn" class="btn btn-sm btn-outline-light border-0 flex-shrink-0" title="Sair da conta" aria-label="Sair da conta">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
       </div>
     </aside>
 
@@ -359,6 +403,7 @@
         </form>
       </div>
     </div>
+  </div>
   </div>
 
   <!-- Bootstrap 5.3 JS Bundle CDN -->

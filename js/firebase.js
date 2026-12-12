@@ -1,7 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {
   getAuth,
-  signInAnonymously,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
@@ -19,35 +21,22 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/**
- * Ensures an authenticated user session (via Anonymous Auth) and resolves with the user's UID.
- * @returns {Promise<string>}
- */
-export function ensureAuthenticatedUser() {
-  return new Promise((resolve, reject) => {
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      async (user) => {
-        if (user) {
-          unsubscribe();
-          resolve(user.uid);
-        } else {
-          try {
-            const cred = await signInAnonymously(auth);
-            unsubscribe();
-            resolve(cred.user.uid);
-          } catch (error) {
-            unsubscribe();
-            reject(error);
-          }
-        }
-      },
-      (error) => {
-        unsubscribe();
-        reject(error);
-      }
-    );
-  });
+export function subscribeToAuth(callback) {
+  return onAuthStateChanged(auth, callback);
+}
+
+export async function registerWithEmail(email, password) {
+  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  return cred.user;
+}
+
+export async function loginWithEmail(email, password) {
+  const cred = await signInWithEmailAndPassword(auth, email, password);
+  return cred.user;
+}
+
+export async function logoutUser() {
+  await signOut(auth);
 }
 
 export { app, auth, db };

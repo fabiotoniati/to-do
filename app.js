@@ -1,5 +1,10 @@
 // Pure Vanilla JavaScript (ES Module) — Springfield Tasks
-import { ensureAuthenticatedUser } from "./js/firebase.js";
+import {
+  subscribeToAuth,
+  registerWithEmail,
+  loginWithEmail,
+  logoutUser
+} from "./js/firebase.js";
 import {
   migrateOrSeedTasks,
   subscribeToTasks,
@@ -691,9 +696,119 @@ import {
   renderCalendar();
   renderTasks();
 
-  async function initApp() {
+  // Auth UI & State Management
+  const authView = document.getElementById("authView");
+  const appContainer = document.getElementById("appContainer");
+  const authTabLogin = document.getElementById("authTabLogin");
+  const authTabRegister = document.getElementById("authTabRegister");
+  const authForm = document.getElementById("authForm");
+  const authEmailInput = document.getElementById("authEmailInput");
+  const authPasswordInput = document.getElementById("authPasswordInput");
+  const authErrorBox = document.getElementById("authErrorBox");
+  const authSubmitBtn = document.getElementById("authSubmitBtn");
+  const userEmailDisplay = document.getElementById("userEmailDisplay");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  let authMode = "login"; // "login" | "register"
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    if (authErrorBox) authErrorBox.classList.add("d-none");
+    if (mode === "login") {
+      authTabLogin.classList.add("btn-primary", "active");
+      authTabLogin.classList.remove("btn-outline-primary");
+      authTabRegister.classList.remove("btn-primary", "active");
+      authTabRegister.classList.add("btn-outline-primary");
+      authSubmitBtn.textContent = "Entrar";
+      authPasswordInput.setAttribute("autocomplete", "current-password");
+    } else {
+      authTabRegister.classList.add("btn-primary", "active");
+      authTabRegister.classList.remove("btn-outline-primary");
+      authTabLogin.classList.remove("btn-primary", "active");
+      authTabLogin.classList.add("btn-outline-primary");
+      authSubmitBtn.textContent = "Criar conta";
+      authPasswordInput.setAttribute("autocomplete", "new-password");
+    }
+  }
+
+  function formatAuthError(error) {
+    const code = error && error.code ? error.code : "";
+    if (code === "auth/email-already-in-use") return "Este e-mail já está cadastrado.";
+    if (code === "auth/invalid-email") return "E-mail inválido.";
+    if (code === "auth/weak-password") return "A senha deve ter pelo menos 6 caracteres.";
+    if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+      return "E-mail ou senha incorretos.";
+    }
+    if (code === "auth/too-many-requests") return "Muitas tentativas. Aguarde um momento.";
+    return "Erro ao autenticar (" + (code || "desconhecido") + ").";
+  }
+
+  if (authTabLogin) authTabLogin.addEventListener("click", () => setAuthMode("login"));
+  if (authTabRegister) authTabRegister.addEventListener("click", () => setAuthMode("register"));
+
+  if (authForm) {
+    authForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const email = authEmailInput.value.trim();
+      const password = authPasswordInput.value;
+      if (!email || !password) return;
+
+      authErrorBox.classList.add("d-none");
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = authMode === "login" ? "Entrando..." : "Criando conta...";
+
+      try {
+        if (authMode === "login") {
+          await loginWithEmail(email, password);
+        } else {
+          await registerWithEmail(email, password);
+        }
+        authForm.reset();
+      } catch (error) {
+        authErrorBox.textContent = formatAuthError(error);
+        authErrorBox.classList.remove("d-none");
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = authMode === "login" ? "Entrar" : "Criar conta";
+      }
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function () {
+      try {
+        await logoutUser();
+      } catch (error) {
+        console.error("Logout error:", error);
+      }
+    });
+  }
+
+  subscribeToAuth(async function (user) {
+    if (unsubscribeTasks) {
+      unsubscribeTasks();
+      unsubscribeTasks = null;
+    }
+
+    if (!user) {
+      currentUid = null;
+      tasks = [];
+      isLoading = false;
+      loadError = null;
+      if (appContainer) appContainer.classList.add("d-none");
+      if (authView) authView.classList.remove("d-none");
+      return;
+    }
+
+    currentUid = user.uid;
+    isLoading = true;
+    loadError = null;
+    if (userEmailDisplay) userEmailDisplay.textContent = user.email || "Usuário";
+    if (authView) authView.classList.add("d-none");
+    if (appContainer) appContainer.classList.remove("d-none");
+    renderTasks();
+
     try {
-      currentUid = await ensureAuthenticatedUser();
       await migrateOrSeedTasks(currentUid, defaultTasks);
 
       unsubscribeTasks = subscribeToTasks(
@@ -718,6 +833,4 @@ import {
       loadError = "Não foi possível conectar ao Firebase" + detail + ".";
       renderTasks();
     }
-  }
-
-  initApp();
+  });

@@ -50,7 +50,7 @@ export async function migrateOrSeedTasks(uid, defaultTasks) {
   }
 
   if (!tasksToImport) {
-    tasksToImport = defaultTasks;
+    return;
   }
 
   const batch = writeBatch(db);
